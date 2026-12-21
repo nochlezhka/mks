@@ -1,4 +1,4 @@
-FROM php:8.3.37-fpm-alpine
+FROM php:8.3.38-fpm-alpine
 
 #
 # Setup Moscow time
