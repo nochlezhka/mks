@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         failOnDeprecation="false"
+         failOnNotice="true"
+         failOnWarning="true"
+>
+    <php>
+        <ini name="display_errors" value="1"/>
+        <ini name="error_reporting" value="-1"/>
+        <ini name="memory_limit" value="1G"/>
+
+        <server name="APP_ENV" value="test" force="true"/>
+        <server name="APP_DEBUG" value="0" force="true"/>
+        <server name="KERNEL_CLASS" value="App\Kernel"/>
+        <server name="SHELL_VERBOSITY" value="-1"/>
+
+        <!--
+            Database connection. Host, port, user and password are defaults for a local MySQL;
+            override them with environment variables (CI and the Docker setup do that).
+            The database name is always homeless_test, even when DB_NAME is already set
+            (as in the dev container), so tests never touch the working database.
+            The database is created and migrated by tests/bootstrap.php.
+        -->
+        <env name="DB_NAME" value="homeless_test" force="true"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="3306"/>
+        <env name="DB_USER" value="root"/>
+        <env name="DB_PASSWORD" value=""/>
+
+        <!-- Fake application settings, only for tests -->
+        <env name="APP_SECRET" value="test-secret"/>
+        <env name="APP_VER" value="test"/>
+        <env name="TRUSTED_HOSTS" value="^localhost$"/>
+        <env name="TRUSTED_PROXIES" value="127.0.0.1"/>
+        <env name="MAILER_DSN" value="null://null"/>
+        <env name="SONATA_RESETTING_ADDRESS" value="noreply@example.org"/>
+        <env name="SONATA_RESETTING_SENDER" value="MKS tests"/>
+        <env name="LOGO_PATH" value="/render/logo.png"/>
+        <env name="BIG_LOGO_PATH" value="/render/logo_big.png"/>
+        <env name="ORG_NAME_SHORT" value="Тестовая организация"/>
+        <env name="ORG_NAME" value="Тестовая организация"/>
+        <env name="ORG_DESCRIPTION" value="Тестовая организация"/>
+        <env name="ORG_DESCRIPTION_SHORT" value="Тестовая организация"/>
+        <env name="ORG_CITY" value="г. Тестов"/>
+        <env name="ORG_CONTACTS_FULL" value="Тестовые контакты"/>
+        <env name="DISPENSARY_NAME" value="Тестовый диспансер"/>
+        <env name="DISPENSARY_ADDRESS" value="Тестовый адрес"/>
+        <env name="DISPENSARY_PHONE" value="+70000000000"/>
+        <env name="EMPLOYMENT_NAME" value="Тестовое агентство"/>
+        <env name="EMPLOYMENT_ADDRESS" value="Тестовый адрес"/>
+        <env name="EMPLOYMENT_INSPECTION" value="Тестовая инспекция"/>
+        <env name="SANITATION_NAME" value="Тестовая станция"/>
+        <env name="SANITATION_ADDRESS" value="Тестовый адрес"/>
+        <env name="SANITATION_TIME" value="10:00-16:00"/>
+    </php>
+
+    <testsuites>
+        <testsuite name="Functional">
+            <directory>tests/Functional</directory>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+
+    <extensions>
+        <!-- Every test runs in a transaction that is rolled back afterwards -->
+        <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
+    </extensions>
+</phpunit>

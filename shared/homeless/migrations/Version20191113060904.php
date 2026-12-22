@@ -8,6 +8,7 @@ use App\Entity\ClientForm;
 use App\Entity\ClientFormField;
 use App\Entity\ClientFormResponseValue;
 use App\Util\ClientFormUtil;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
@@ -22,7 +23,7 @@ class Version20191113060904 extends AbstractMigration
      */
     public function up(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql',
+        $this->abortIf(!($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform),
             'Migration can only be executed safely on \'mysql\'.');
 
         $qnrFormId = ClientForm::RESIDENT_QUESTIONNAIRE_FORM_ID;
@@ -64,7 +65,7 @@ class Version20191113060904 extends AbstractMigration
      */
     public function down(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql',
+        $this->abortIf(!($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform),
             'Migration can only be executed safely on \'mysql\'.');
 
         $qnrFormId = ClientForm::RESIDENT_QUESTIONNAIRE_FORM_ID;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DoctrineMigrations;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
@@ -17,7 +18,7 @@ class Version20191113055456 extends AbstractMigration
      */
     public function up(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql',
+        $this->abortIf(!($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform),
             'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('
@@ -120,7 +121,7 @@ class Version20191113055456 extends AbstractMigration
      */
     public function down(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql',
+        $this->abortIf(!($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform),
             'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('ALTER TABLE client_form DROP FOREIGN KEY FK_83143E2DB03A8386');
