@@ -1,3 +1,7 @@
+## v2.31.0 - 2026-12-22
+### Bug Fixes
+- 39e952d fix: remove shelter room admin routes that have no controller
+
 ## v2.30.0 - 2026-12-22
 ### Bug Fixes
 - 6c2bf02 fix: update list filters template for Sonata Stimulus filters
