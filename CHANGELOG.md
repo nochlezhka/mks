@@ -1,3 +1,11 @@
+## v2.32.0 - 2026-12-22
+### Bug Fixes
+- 4f14312 fix: keep text typed by staff out of report formulas
+
+### Chores
+- eab6f77 chore: disable register_argc_argv for web requests
+- 52a4a91 chore(deps): update PhpSpreadsheet to 1.30.9 and remove unused KnpSnappyBundle
+
 ## v2.31.0 - 2026-12-22
 ### Bug Fixes
 - 39e952d fix: remove shelter room admin routes that have no controller
