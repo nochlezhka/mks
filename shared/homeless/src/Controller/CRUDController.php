@@ -21,7 +21,6 @@ use Sonata\AdminBundle\Controller\CRUDController as SonataCRUDController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
@@ -47,10 +46,12 @@ final class CRUDController extends SonataCRUDController
      */
     public function downloadAction(Request $request): Response
     {
-        $object = $this->admin->getSubject();
-        if (empty($object)) {
-            throw new NotFoundHttpException(\sprintf('unable to find the object with id : %s', $request->get($this->admin->getIdParameter())));
-        }
+        // The same checks as the standard show action: a missing object is a 404,
+        // and only users who may see the document may download it
+        $object = $this->assertObjectExists($request, true);
+        \assert($object !== null);
+        $this->checkParentChildAssociation($request, $object);
+        $this->admin->checkAccess('show', $object);
 
         if (!($object instanceof DownloadableInterface)) {
             throw new \InvalidArgumentException(DownloadableInterface::class.' expected, '.$object::class.' given');
