@@ -72,6 +72,13 @@ mysql -uroot -p -e 'DROP DATABASE homeless_test'
 3. Тестовые данные создавайте через хелперы `createUser()` и `createClientRecord()` или `persist()` **до** входа в систему.
 
 ```php
+<?php
+// SPDX-License-Identifier: BSD-3-Clause
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
 final class MyPageTest extends AppWebTestCase
 {
     public function testPageOpens(): void
