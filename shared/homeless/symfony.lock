@@ -77,18 +77,6 @@
     "knplabs/knp-paginator-bundle": {
         "version": "v2.8.0"
     },
-    "knplabs/knp-snappy-bundle": {
-        "version": "1.7",
-        "recipe": {
-            "repo": "github.com/symfony/recipes-contrib",
-            "branch": "main",
-            "version": "1.5",
-            "ref": "c81bdcf4a9d4e7b1959071457f9608631865d381"
-        },
-        "files": [
-            "config/packages/knp_snappy.yaml"
-        ]
-    },
     "liip/imagine-bundle": {
         "version": "2.8",
         "recipe": {
