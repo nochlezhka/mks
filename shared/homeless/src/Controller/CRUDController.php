@@ -10,15 +10,13 @@ use App\Entity\Contract;
 use App\Entity\GeneratedDocument;
 use App\Entity\HistoryDownload;
 use App\Repository\DocumentRepository;
+use App\Service\DocxConverterInterface;
 use App\Service\DOCXNamingService;
 use App\Service\DownloadableInterface;
 use App\Service\RenderService;
 use Doctrine\ORM\EntityManagerInterface;
-use Mnvx\Lowrapper\Converter;
-use Mnvx\Lowrapper\DocumentType;
 use Mnvx\Lowrapper\Format;
 use Mnvx\Lowrapper\LowrapperException;
-use Mnvx\Lowrapper\LowrapperParameters;
 use Sonata\AdminBundle\Controller\CRUDController as SonataCRUDController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,6 +36,7 @@ final class CRUDController extends SonataCRUDController
         private readonly DocumentRepository $documentRepository,
         private readonly RenderService $renderService,
         private readonly DOCXNamingService $namingService,
+        private readonly DocxConverterInterface $docxConverter,
     ) {}
 
     /**
@@ -69,7 +68,7 @@ final class CRUDController extends SonataCRUDController
                 }
                 $client = $object->getClient();
                 $this->entityManager->initializeObject($client);
-                $html = $this->renderService->renderCertificate($object, $client);
+                $html = $this->renderService->renderCertificate($object, $client) ?? '';
 
                 $historyDownload = new HistoryDownload();
                 $historyDownload->setUser($this->getUser());
@@ -92,20 +91,8 @@ final class CRUDController extends SonataCRUDController
                 break;
         }
 
-        $converter = new Converter();
-        $parameters = (new LowrapperParameters())
-            ->setInputData($html)
-            ->setDocumentType(DocumentType::WRITER)
-            ->setOutputFormat(Format::TEXT_DOCX)
-        ;
-        $data1 = $converter->convert($parameters);
-        $converter = new Converter();
-        $parameters = (new LowrapperParameters())
-            ->setInputData($data1)
-            ->setOutputFormat(Format::TEXT_DOCX)
-        ;
-        $data = $converter->convert($parameters);
-        $filename = $this->namingService->createName($object, $parameters->getOutputFormat());
+        $data = $this->docxConverter->convert($html);
+        $filename = $this->namingService->createName($object, Format::TEXT_DOCX);
 
         return new Response($data, Response::HTTP_OK, [
             'Content-Type' => 'application/doc',
