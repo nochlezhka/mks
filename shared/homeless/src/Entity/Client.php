@@ -259,7 +259,7 @@ class Client extends BaseEntity
     /**
      * Возвращает значение дополнительного поля клиента по коду поля
      */
-    public function getAdditionalFieldValue(string $fieldCode): ClientFieldOption|\DateTimeImmutable|Collection|string|null
+    public function getAdditionalFieldValue(string $fieldCode): ClientFieldOption|\DateTimeImmutable|Collection|File|string|null
     {
         $fieldValue = $this->getAdditionalFieldValueObject($fieldCode);
 

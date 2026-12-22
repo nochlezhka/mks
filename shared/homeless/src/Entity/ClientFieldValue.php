@@ -88,7 +88,7 @@ class ClientFieldValue extends BaseEntity
     /**
      * Возвращает значение в зависимости от типа поля
      */
-    public function getValue(): ClientFieldOption|\DateTimeImmutable|Collection|string|null
+    public function getValue(): ClientFieldOption|\DateTimeImmutable|Collection|File|string|null
     {
         return match ($this->field->getType()) {
             ClientField::TYPE_TEXT => $this->getText(),
@@ -104,7 +104,7 @@ class ClientFieldValue extends BaseEntity
     /**
      * Устанавливает значение в зависимости от типа поля
      */
-    public function setValue(ClientFieldOption|\DateTimeImmutable|Collection|string|null $value): self
+    public function setValue(ClientFieldOption|\DateTimeImmutable|Collection|File|string|null $value): self
     {
         return match ($this->field->getType()) {
             ClientField::TYPE_TEXT => $this->setText($value),

@@ -2,7 +2,7 @@
     {% if download_uri is not null %}
         <p><a href="{{ download_uri }}" download>{{ filename }}</a></p>
     {% endif %}
-    {{ block('file_widget') }}
+    {{ block('form_widget_simple') }}
 {% endblock %}
 
 {% block app_homeless_from_date_widget %}
