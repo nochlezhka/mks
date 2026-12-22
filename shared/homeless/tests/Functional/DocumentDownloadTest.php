@@ -85,9 +85,11 @@ final class DocumentDownloadTest extends AppWebTestCase
         $certificate = $this->createCertificate($client, CertificateType::TRAVEL);
         $this->loginAsAdmin();
 
-        $html = $this->download('certificate', $client, $certificate->getId(), ['city' => 'Тестоград']);
+        // The stored city is Тестоград: the one from the link must win
+        $html = $this->download('certificate', $client, $certificate->getId(), ['city' => 'Новотестовск']);
 
-        self::assertStringContainsString('Тестоград', $html);
+        self::assertStringContainsString('Новотестовск', $html);
+        self::assertStringNotContainsString('Тестоград', $html);
     }
 
     public function testRegistrationCertificateNamesTheDocumentFromTheDownloadLink(): void
