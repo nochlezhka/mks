@@ -98,7 +98,7 @@ jobs:
           token: ${{ secrets.TELEGRAM_TOKEN }}
           message: |
             *[mks]*
-            ✅ Version *${{ steps.set_version.outputs.safe_version }}${{ env.VERSION_PR }}* has been built successfully from *${{ github.ref }}* branch
+            ✅ Version *${{ steps.set_version.outputs.safe_version }}${{ env.VERSION_PR }}* has been built successfully from `${{ github.head_ref || github.ref_name }}` branch
 
       - name: Telegram failure notification
         uses: appleboy/telegram-action@68ac04bda0e0f4755e24649161566b4b6732cc83 # ratchet:appleboy/telegram-action@master
@@ -109,4 +109,4 @@ jobs:
           token: ${{ secrets.TELEGRAM_TOKEN }}
           message: |
             *[mks]*
-            ❗ Build has been failed for *${{ github.ref }}*. Please check: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            ❗ Build has been failed for `${{ github.head_ref || github.ref_name }}` branch. Please check: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
