@@ -1,3 +1,10 @@
+## v2.29.0 - 2026-12-22
+### Features
+- d43b131 feat: update gitflow action
+
+### Miscellaneous
+- 120c813 ci: pin GitHub Actions and Docker images to SHAs with ratchet
+
 ## v2.28.0
 ## v2.27.0
 ## v2.26.0
