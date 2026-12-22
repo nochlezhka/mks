@@ -33,8 +33,6 @@ final class ShelterRoomAdmin extends AbstractAdmin
     {
         $collection
             ->remove('export')
-            ->add('save', 'save')
-            ->add('post_edit', 'edit')
         ;
     }
 
