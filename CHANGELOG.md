@@ -1,3 +1,10 @@
+## v2.30.0 - 2026-12-22
+### Bug Fixes
+- 6c2bf02 fix: update list filters template for Sonata Stimulus filters
+
+### Miscellaneous
+- 2aebb27 ci: show the branch name in Telegram build notifications
+
 ## v2.29.0 - 2026-12-22
 ### Features
 - d43b131 feat: update gitflow action
