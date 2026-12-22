@@ -600,6 +600,10 @@ final class ClientAdmin extends AbstractAdmin
                     break;
 
                 case ClientField::TYPE_FILE:
+                    // A file uploaded before satisfies a required field: the input may stay empty
+                    if ($this->hasStoredFile($field)) {
+                        $options['required'] = false;
+                    }
                     // An empty file input means "no new file": keep the file uploaded before
                     $options['setter'] = static function (Client $client, mixed $value) use ($field): void {
                         if ($value !== null) {
@@ -649,6 +653,8 @@ final class ClientAdmin extends AbstractAdmin
                 && $this->fieldCanBeShown($clientsField, $event->getForm())
                 // если редактируется старый клиент, и значение в БД уже пустое - прощаем
                 && !$this->canAdditionalFieldRemainEmpty($clientsField)
+                // an empty file input keeps the file uploaded before
+                && !$this->hasStoredFile($clientsField)
             ) {
                 $event->getForm()->get($additionalFieldName)->addError(new FormError('Поле обязательное для заполнения'));
             }
@@ -942,6 +948,18 @@ final class ClientAdmin extends AbstractAdmin
         }
 
         return false;
+    }
+
+    /**
+     * Есть ли у редактируемого клиента уже загруженный файл в доп. поле типа «файл»
+     */
+    private function hasStoredFile(ClientField $field): bool
+    {
+        if ($field->getType() !== ClientField::TYPE_FILE || !$this->getSubject()->getId()) {
+            return false;
+        }
+
+        return !empty($this->getSubject()->getAdditionalFieldValueObject($field->getCode())?->getFilename());
     }
 
     /**
