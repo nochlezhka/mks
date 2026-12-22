@@ -6,10 +6,12 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\ContractStatus;
+use App\Util\NoFormulaValueBinder;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Driver\Exception as DBALDriverException;
 use Doctrine\DBAL\Exception as DBALException;
 use Doctrine\ORM\EntityManagerInterface;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Exception as PhpSpreadsheetException;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xls;
@@ -93,7 +95,16 @@ final class ReportService
         };
 
         $this->doc->setActiveSheetIndex(0);
-        $this->doc->getActiveSheet()->fromArray($result, null, 'A2');
+
+        // Report rows contain text typed by staff: never turn it into formulas
+        $defaultValueBinder = Cell::getValueBinder();
+        Cell::setValueBinder(new NoFormulaValueBinder());
+        try {
+            $this->doc->getActiveSheet()->fromArray($result, null, 'A2');
+        } finally {
+            Cell::setValueBinder($defaultValueBinder);
+        }
+
         $writer = new Xls($this->doc);
         $writer->save('php://output');
     }
