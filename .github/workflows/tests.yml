@@ -64,6 +64,12 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --no-scripts
 
+      - name: Install LibreOffice
+        # Certificates and service plans are converted to Word with it (LibreOfficeDocxConverterTest)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer-nogui
+
       - name: Run tests
         # The test database (homeless_test) is created and migrated by tests/bootstrap.php
         env:
@@ -71,4 +77,6 @@ jobs:
           DB_PORT: 3306
           DB_USER: root
           DB_PASSWORD: root
+          # Fail instead of skipping the Word conversion test if LibreOffice is missing
+          MKS_TEST_REQUIRE_LIBREOFFICE: '1'
         run: bin/phpunit
