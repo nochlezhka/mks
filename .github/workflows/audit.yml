@@ -1,6 +1,6 @@
 name: "CI: Audit"
 
-on: [ push, pull_request ]
+on: [push, pull_request]
 
 jobs:
   audit:
@@ -12,20 +12,20 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout (PR)
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         if: github.event_name == 'pull_request'
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
 
       - name: Checkout (Push)
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         if: github.event_name == 'push'
         with:
           fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-version }}
           tools: composer:v2
@@ -38,7 +38,7 @@ jobs:
         run: echo "DIR=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # ratchet:actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.DIR }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
@@ -51,6 +51,6 @@ jobs:
           echo "::endgroup::"
 
       - name: Auditor
-        uses: docker://nbgrp/auditor:0.29.0
+        uses: docker://index.docker.io/nbgrp/auditor@sha256:9b5a4e47de7f1761441546384df22508543eb28468a9aa5e3299358b68930930 # ratchet:docker://nbgrp/auditor:0.29.0
         with:
           working-directory: shared/homeless

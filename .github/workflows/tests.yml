@@ -23,7 +23,7 @@ jobs:
     services:
       mysql:
         # Same major version as deploy/docker-compose.yml
-        image: mysql:8.0
+        image: index.docker.io/library/mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b # ratchet:mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
@@ -40,10 +40,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # ratchet:shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: bcmath, gd, intl, pdo_mysql, zip
@@ -55,7 +55,7 @@ jobs:
         run: echo "DIR=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # ratchet:actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.DIR }}
           key: ${{ runner.os }}-composer-tests-${{ hashFiles('shared/homeless/composer.lock') }}
