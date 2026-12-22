@@ -11,6 +11,7 @@ use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\FieldDescription\FieldDescriptionInterface;
 use Sonata\AdminBundle\Form\FormMapper;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\Validator\Constraints\NotNull;
 use Vich\UploaderBundle\Form\Type\VichFileType;
 
 #[AutoconfigureTag(name: 'sonata.admin', attributes: [
@@ -37,6 +38,8 @@ final class DocumentFileAdmin extends AbstractAdmin
                 'required' => true,
                 'allow_delete' => false,
                 'download_uri' => true,
+                // A new record needs a file; when editing, an empty input keeps the old file
+                'constraints' => $this->getSubject()->getId() === null ? [new NotNull(message: 'Выберите файл')] : [],
             ])
             ->add('comment', null, [
                 'label' => 'Комментарий',
