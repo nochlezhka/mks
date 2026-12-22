@@ -598,6 +598,15 @@ final class ClientAdmin extends AbstractAdmin
 
                 case ClientField::TYPE_DATETIME:
                     break;
+
+                case ClientField::TYPE_FILE:
+                    // An empty file input means "no new file": keep the file uploaded before
+                    $options['setter'] = static function (Client $client, mixed $value) use ($field): void {
+                        if ($value !== null) {
+                            $client->setAdditionalFieldValue($field->getCode(), $value);
+                        }
+                    };
+                    break;
             }
 
             $this->addClientField($form, $field, $options);

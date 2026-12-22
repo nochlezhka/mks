@@ -23,8 +23,10 @@ final class AppFileType extends AbstractType
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
-        $view->vars['download_uri'] = $this->getDownloadUri($form, $options);
-        $view->vars['filename'] = basename($view->vars['download_uri']);
+        $downloadUri = $this->getDownloadUri($form, $options);
+        $view->vars['download_uri'] = $downloadUri;
+        // A client who has no file in this field yet has no download link
+        $view->vars['filename'] = $downloadUri === null ? null : basename($downloadUri);
     }
 
     public function getBlockPrefix(): string
