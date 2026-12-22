@@ -11,6 +11,7 @@ use App\Entity\Client;
 use App\Entity\ClientField;
 use App\Entity\DocumentFile;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Field\FormField;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
@@ -21,7 +22,8 @@ use Symfony\Component\Finder\Finder;
  * and additional fields of the "file" type.
  *
  * Files go to public/uploads as in real use, because the client photo path is fixed there
- * (Client::getPhotoPath()). Every file and folder a test adds there is removed after the test.
+ * (Client::getPhotoPath()). After each test the files it uploaded are removed, and so are
+ * the folders created for them if they are left empty.
  */
 final class FileUploadTest extends AppWebTestCase
 {
@@ -31,9 +33,18 @@ final class FileUploadTest extends AppWebTestCase
     private const string PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
     /**
+     * Folders under public/uploads that existed before the test
+     *
      * @var array<string, true>
      */
-    private array $filesBeforeTest = [];
+    private array $foldersBeforeTest = [];
+
+    /**
+     * Files this test uploaded, found through the records the application saved
+     *
+     * @var list<string>
+     */
+    private array $uploadedByTest = [];
 
     private string $workDir;
 
@@ -41,23 +52,26 @@ final class FileUploadTest extends AppWebTestCase
     {
         parent::setUp();
 
-        $this->filesBeforeTest = array_fill_keys($this->listUploadedFiles(), true);
+        $this->foldersBeforeTest = array_fill_keys($this->listUploadFolders(), true);
         $this->workDir = sys_get_temp_dir().'/mks-upload-test-'.bin2hex(random_bytes(4));
         (new Filesystem())->mkdir($this->workDir);
     }
 
+    /**
+     * Only files the test can name as its own are removed, so that files uploaded meanwhile
+     * by a running application (in the Docker setup it shares public/uploads) are never touched
+     */
     protected function tearDown(): void
     {
         $filesystem = new Filesystem();
-        // Deepest paths first, so that a folder is empty by the time it is checked
-        $paths = $this->listUploadedFiles();
-        rsort($paths);
-        foreach ($paths as $path) {
-            if (isset($this->filesBeforeTest[$path])) {
-                continue;
-            }
-            if (is_file($path) || (is_dir($path) && (new \FilesystemIterator($path))->valid() === false)) {
-                $filesystem->remove($path);
+        $filesystem->remove($this->uploadedByTest);
+
+        // Folders created for these files, if nothing else was put in them: deepest first
+        $folders = array_diff($this->listUploadFolders(), array_keys($this->foldersBeforeTest));
+        rsort($folders);
+        foreach ($folders as $folder) {
+            if (!(new \FilesystemIterator($folder))->valid()) {
+                $filesystem->remove($folder);
             }
         }
         $filesystem->remove($this->workDir);
@@ -154,14 +168,19 @@ final class FileUploadTest extends AppWebTestCase
         $this->assertClientHasStoredPhoto($client);
     }
 
-    public function testFileOfAnAdditionalFieldIsUploadedAndKeptOnTheNextSave(): void
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function fileFieldRequired(): iterable
     {
-        $field = new ClientField();
-        $field->setName('Тестовый скан');
-        $field->setCode('testScan');
-        $field->setType(ClientField::TYPE_FILE);
-        $field->setEnabled(true);
-        $this->persist($field);
+        yield 'optional field' => [false];
+        yield 'required field' => [true];
+    }
+
+    #[DataProvider('fileFieldRequired')]
+    public function testFileOfAnAdditionalFieldIsUploadedAndKeptOnTheNextSave(bool $required): void
+    {
+        $this->createFileField($required);
         $client = $this->createClientRecord();
         $this->loginAsAdmin();
         $content = "Тестовый файл доп. поля\n";
@@ -185,6 +204,30 @@ final class FileUploadTest extends AppWebTestCase
         $this->client->submit($this->clientEditForm($client));
         self::assertResponseRedirects();
         self::assertSame($filename, $this->additionalFieldFilename($client, 'testScan'));
+    }
+
+    public function testRequiredFileFieldCannotStayEmpty(): void
+    {
+        $this->createFileField(true);
+        $client = $this->createClientRecord();
+        $this->loginAsAdmin();
+
+        $this->client->submit($this->clientEditForm($client));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sonata-ba-field-error-messages', 'Поле обязательное для заполнения');
+        self::assertNull($this->additionalFieldFilename($client, 'testScan'));
+    }
+
+    private function createFileField(bool $required): void
+    {
+        $field = new ClientField();
+        $field->setName('Тестовый скан');
+        $field->setCode('testScan');
+        $field->setType(ClientField::TYPE_FILE);
+        $field->setEnabled(true);
+        $field->setRequired($required);
+        $this->persist($field);
     }
 
     private function clientEditForm(Client $client): Form
@@ -244,6 +287,7 @@ final class FileUploadTest extends AppWebTestCase
     {
         $reloaded = $this->reloadClient($client);
         self::assertNotSame('', $reloaded->getPhotoName(), 'The photo was not saved.');
+        $this->uploadedByTest[] = $reloaded->getPhotoPath();
         self::assertFileExists($reloaded->getPhotoPath());
         self::assertIsArray(getimagesize($reloaded->getPhotoPath()), 'The stored photo is not an image.');
     }
@@ -275,26 +319,34 @@ final class FileUploadTest extends AppWebTestCase
     private function storedPath(string $uploadsSubdir, string $filename): string
     {
         // vich_uploader.directory_namer_subdir: the first two characters of the name
-        return \sprintf('%s/public/uploads/%s/%s/%s', static::getContainer()->getParameter('kernel.project_dir'), $uploadsSubdir, substr($filename, 0, 2), $filename);
+        $path = \sprintf('%s/%s/%s/%s', $this->uploadsDir(), $uploadsSubdir, substr($filename, 0, 2), $filename);
+        $this->uploadedByTest[] = $path;
+
+        return $path;
+    }
+
+    private function uploadsDir(): string
+    {
+        return static::getContainer()->getParameter('kernel.project_dir').'/public/uploads';
     }
 
     /**
-     * Files and folders under public/uploads, the folder itself included
+     * public/uploads and every folder in it
      *
      * @return list<string>
      */
-    private function listUploadedFiles(): array
+    private function listUploadFolders(): array
     {
-        $uploads = static::getContainer()->getParameter('kernel.project_dir').'/public/uploads';
+        $uploads = $this->uploadsDir();
         if (!is_dir($uploads)) {
             return [];
         }
 
-        $paths = [$uploads];
-        foreach ((new Finder())->in($uploads)->ignoreDotFiles(false) as $path) {
-            $paths[] = $path->getPathname();
+        $folders = [$uploads];
+        foreach ((new Finder())->directories()->in($uploads) as $folder) {
+            $folders[] = $folder->getPathname();
         }
 
-        return $paths;
+        return $folders;
     }
 }
