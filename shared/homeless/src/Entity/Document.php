@@ -77,7 +77,9 @@ class Document extends BaseEntity
             $string .= ' выдан '.$this->issued;
         }
 
-        $string .= ' '.$this->date->format('d.m.Y');
+        if ($this->date) {
+            $string .= ' '.$this->date->format('d.m.Y');
+        }
 
         return $string;
     }
