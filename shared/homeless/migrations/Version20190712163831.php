@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DoctrineMigrations;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
@@ -14,7 +15,7 @@ class Version20190712163831 extends AbstractMigration
      */
     public function up(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform), 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('alter table client_field_option drop foreign key FK_C1C82EB3443707B0;');
         $this->addSql('alter table client_field_option add constraint FK_C1C82EB3443707B0 foreign key (field_id) references client_field (id) on delete cascade');
@@ -27,7 +28,7 @@ class Version20190712163831 extends AbstractMigration
      */
     public function down(Schema $schema): void
     {
-        $this->abortIf($this->connection->getDatabasePlatform()->getName() !== 'mysql', 'Migration can only be executed safely on \'mysql\'.');
+        $this->abortIf(!($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform), 'Migration can only be executed safely on \'mysql\'.');
 
         $this->addSql('alter table client_field_option drop foreign key FK_C1C82EB3443707B0;');
         $this->addSql('alter table client_field_option add constraint FK_C1C82EB3443707B0 foreign key (field_id) references client_field (id)');
