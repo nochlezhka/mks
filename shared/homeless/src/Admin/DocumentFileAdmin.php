@@ -32,10 +32,13 @@ final class DocumentFileAdmin extends AbstractAdmin
 
     protected function configureFormFields(FormMapper $form): void
     {
+        $subject = $this->getSubject();
+        $required = !$subject instanceof DocumentFile || $subject->getFilename() === null;
+
         $form
             ->add('file', VichFileType::class, [
                 'label' => 'Файл',
-                'required' => true,
+                'required' => $required,
                 'allow_delete' => false,
                 'download_uri' => true,
                 // A new record needs a file; when editing, an empty input keeps the old file
