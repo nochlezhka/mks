@@ -16,8 +16,7 @@
         var city = $('#city_{{ object.id }}');
         if (city.length) {
             if (city.val()) {
-                href += 'city=' + city.val();
-                console.log(city.val());
+                href += '&city=' + encodeURIComponent(city.val());
             } else {
                 alert('Введите город');
                 return;
@@ -26,7 +25,7 @@
         var document = $('#document_{{ object.id }}');
         if (document.length) {
             if (document.val()) {
-                href += 'document=' + document.val();
+                href += '&document=' + encodeURIComponent(document.val());
             } else {
                 alert('Не выбран документ');
                 return;

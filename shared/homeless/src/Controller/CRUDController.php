@@ -61,7 +61,12 @@ final class CRUDController extends SonataCRUDController
         switch (true) {
             case $object instanceof Certificate:
                 if ($request->get('document')) {
+                    // Only a document of this client may go into the certificate:
+                    // the choice is saved on the certificate below
                     $document = $this->documentRepository->find($request->get('document'));
+                    if ($document === null || $document->getClient()?->getId() !== $object->getClient()?->getId()) {
+                        throw $this->createNotFoundException(\sprintf('unable to find the document with id : %s for this client', $request->get('document')));
+                    }
                     $object->setDocument($document);
                 }
                 if ($request->get('city')) {
