@@ -1,3 +1,7 @@
+## v2.34.0 - 2026-12-23
+### Bug Fixes
+- a2781f4 fix: put only the client's own document into a certificate
+
 ## v2.33.0 - 2026-12-23
 ### Bug Fixes
 - d82004d fix: a stored file satisfies a required file field
