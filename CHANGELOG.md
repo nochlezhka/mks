@@ -1,3 +1,18 @@
+## v2.33.0 - 2026-12-23
+### Bug Fixes
+- d82004d fix: a stored file satisfies a required file field
+- fc91900 fix: do not save a client file record without a file
+- dc8e60a fix: make additional client fields of the file type work
+- e216739 fix: certificate download fails when the base document has no issue date
+- 3c6f1eb fix: return 404 instead of 500 for a download of a missing document
+
+### Refactors
+- 0d3c8c7 refactor: move the Word conversion out of the download controller
+
+### Tests
+- b9f93bf test: remove only uploads the test can name as its own
+- ae406d4 test: cover Word downloads and file uploads
+
 ## v2.32.0 - 2026-12-22
 ### Bug Fixes
 - 4f14312 fix: keep text typed by staff out of report formulas
