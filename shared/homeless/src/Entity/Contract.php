@@ -91,7 +91,9 @@ class Contract extends BaseEntity implements DownloadableInterface
             return null;
         }
 
-        return $this->dateFrom->diff($dateTo)->m;
+        $interval = $this->dateFrom->diff($dateTo);
+
+        return $interval->y * 12 + $interval->m;
     }
 
     public function getComment(): ?string
