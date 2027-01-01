@@ -7,6 +7,8 @@ namespace App\Tests\Functional;
 
 use App\Entity\Contract;
 use App\Entity\ContractStatus;
+use App\Entity\Service;
+use App\Entity\ServiceType;
 use App\Entity\User;
 use App\Service\ReportService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -67,6 +69,65 @@ final class ReportDownloadTest extends AppWebTestCase
         self::assertSame(DataType::TYPE_STRING, $commentCell->getDataType());
     }
 
+    public static function periodsEndingToday(): iterable
+    {
+        $today = date('d.m.Y');
+
+        yield 'no dates' => [[]];
+        yield 'today only' => [[
+            'dateFrom' => $today,
+            'dateTo' => $today,
+            'createClientdateFrom' => $today,
+            'createClientFromTo' => $today,
+            'createServicedateFrom' => $today,
+            'createServiceFromTo' => $today,
+        ]];
+    }
+
+    /**
+     * The last day of the period belongs to the report.
+     *
+     * @param array<string, string> $period
+     */
+    #[DataProvider('periodsEndingToday')]
+    public function testServicesOfLastDayAreCounted(array $period): void
+    {
+        $this->createService(new \DateTimeImmutable('today 12:00'));
+        $this->loginAsAdmin();
+
+        $sheet = $this->downloadReport(ReportService::ONE_OFF_SERVICES, $period)->getActiveSheet();
+
+        self::assertEquals(1, $sheet->getCell('B2')->getValue(), 'The service is missing from the report.');
+        self::assertEquals(1, $sheet->getCell('C2')->getValue(), 'The client is missing from the report.');
+    }
+
+    /**
+     * @param array<string, string> $period
+     */
+    #[DataProvider('periodsEndingToday')]
+    public function testClientsOfLastDayAreCounted(array $period): void
+    {
+        $this->createService(new \DateTimeImmutable('today 12:00'));
+        $this->loginAsAdmin();
+
+        $sheet = $this->downloadReport(ReportService::AGGREGATED2, $period)->getActiveSheet();
+
+        self::assertEquals(1, $sheet->getCell('A2')->getValue(), 'The client is missing from the report.');
+    }
+
+    private function createService(\DateTimeImmutable $createdAt): void
+    {
+        $client = $this->createClientRecord();
+
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $service = new Service();
+        $service->setClient($entityManager->find($client::class, $client->getId()));
+        $service->setType($entityManager->getRepository(ServiceType::class)->findOneBy([]));
+        $service->setCreatedAt($createdAt);
+
+        $this->persist($service);
+    }
+
     private function createContract(string $comment): void
     {
         $client = $this->createClientRecord();
@@ -84,12 +145,15 @@ final class ReportDownloadTest extends AppWebTestCase
         $this->persist($contract);
     }
 
-    private function downloadReport(string $type): Spreadsheet
+    /**
+     * @param array<string, string> $parameters
+     */
+    private function downloadReport(string $type, array $parameters = []): Spreadsheet
     {
         // The report is written straight to php://output, not to the response body
         ob_start();
         try {
-            $this->client->request('GET', '/app/report-download', ['type' => $type]);
+            $this->client->request('GET', '/app/report-download', ['type' => $type] + $parameters);
         } finally {
             $content = (string) ob_get_clean();
         }

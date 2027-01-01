@@ -26,6 +26,11 @@ final class ReportService
     public const string AGGREGATED = 'aggregated';
     public const string AGGREGATED2 = 'aggregated2';
 
+    /**
+     * created_at holds the time too: without it the last day of the period is left out
+     */
+    private const string END_OF_DAY_FORMAT = 'Y-m-d 23:59:59';
+
     private Spreadsheet $doc;
 
     public function __construct(
@@ -131,7 +136,7 @@ final class ReportService
               AND c.created_at <= :clientDateTo
             ');
             $stmt->bindValue('serviceDateFrom', $serviceDateFrom ? date('Y-m-d', strtotime($serviceDateFrom)) : '1960-01-01');
-            $stmt->bindValue('serviceDateTo', $serviceDateTo ? date('Y-m-d', strtotime($serviceDateTo)) : date('Y-m-d'));
+            $stmt->bindValue('serviceDateTo', $serviceDateTo ? date(self::END_OF_DAY_FORMAT, strtotime($serviceDateTo)) : date(self::END_OF_DAY_FORMAT));
         } else {
             $stmt = $this->entityManager->getConnection()->prepare('
             SELECT c.id
@@ -141,7 +146,7 @@ final class ReportService
             ');
         }
         $stmt->bindValue('clientDateFrom', $clientDateFrom ? date('Y-m-d', strtotime($clientDateFrom)) : '1960-01-01');
-        $stmt->bindValue('clientDateTo', $clientDateTo ? date('Y-m-d', strtotime($clientDateTo)) : date('Y-m-d'));
+        $stmt->bindValue('clientDateTo', $clientDateTo ? date(self::END_OF_DAY_FORMAT, strtotime($clientDateTo)) : date(self::END_OF_DAY_FORMAT));
 
         return $stmt->executeQuery()->fetchAllAssociative();
     }
@@ -174,7 +179,7 @@ final class ReportService
             ORDER BY st.sort
         ');
         $stmt->bindValue('dateFrom', $dateFrom ?: '1960-01-01');
-        $stmt->bindValue('dateTo', $dateTo ?: date('Y-m-d'));
+        $stmt->bindValue('dateTo', $dateTo ? $dateTo.' 23:59:59' : date(self::END_OF_DAY_FORMAT));
         if ($userId) {
             $stmt->bindValue('userId', $userId);
         }
